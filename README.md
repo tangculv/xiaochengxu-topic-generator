@@ -135,3 +135,42 @@ python3 scripts/topic_generator.py list-batches
 bash scripts/generate-candidates.sh
 bash scripts/run-pipeline.sh
 ```
+
+
+## 公众号创作全流程 Skills
+
+`skills/` 目录提供了覆盖公众号内容创作完整链路的一组 AI Skill，可在 Claude / Cursor 等支持 Skills 的平台中直接使用。
+
+### 技能清单
+
+| # | Skill | 功能 |
+|---|-------|------|
+| 1 | [热点搜集筛选](skills/01-热点搜集筛选.md) | 从微信、微博、知乎、抖音等平台搜集热点并筛选 |
+| 2 | [热点评估](skills/02-热点评估.md) | 多维评分，输出"值不值得写"的结论 |
+| 3 | [公众号文章创作](skills/03-公众号文章创作.md) | 多风格文章创作（知识博主/故事/观点/教程/幽默） |
+| 4 | [配图头图生成](skills/04-配图头图生成.md) | 封面图和配图的 AI 绘图提示词生成 |
+| 5 | [公众号排版](skills/05-公众号排版.md) | Markdown → 公众号富文本格式转换 |
+| 6 | [公众号发布草稿箱](skills/06-公众号发布草稿箱.md) | 通过微信 API 自动推送文章到草稿箱 |
+| 附 | [风格训练](skills/风格训练.md) | 基于历史文章训练专属写作风格 |
+
+### 全流程
+
+```
+热点搜集筛选 → 热点评估 → 公众号文章创作（含风格训练） → 配图头图生成 → 公众号排版 → 发布到草稿箱
+```
+
+### 草稿发布脚本
+
+```bash
+# 设置环境变量（禁止硬编码密钥）
+export WX_APPID="your_appid"
+export WX_APPSECRET="your_appsecret"
+
+# 发布到草稿箱
+python3 scripts/publish_to_wechat.py \
+  --title "文章标题" \
+  --content article.html \
+  --cover cover.jpg
+```
+
+详见 [Skills README](skills/README.md)
