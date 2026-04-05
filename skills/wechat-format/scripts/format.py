@@ -638,33 +638,30 @@ def _basic_syntax_highlight(code_html: str) -> str:
     code_html = re.sub(r'(`[^`<]*?`)', r'<span style="color:#ce9178">\1</span>', code_html)
     code_html = re.sub(r'(&quot;.*?&quot;|&#x27;.*?&#x27;|"[^"<]*?"|\'[^\'<]*?\')', r'<span style="color:#ce9178">\1</span>', code_html)
     code_html = re.sub(r'(?<![a-zA-Z0-9_])(\d+\.?\d*)', r'<span style="color:#b5cea8">\1</span>', code_html)
-    keywords = [
-        'function', 'const', 'let', 'var', 'return', 'if', 'else', 'for', 'while',
-        'import', 'from', 'export', 'class', 'def', 'print', 'async', 'await',
-        'try', 'catch', 'throw', 'new', 'this', 'true', 'false', 'null', 'None',
-        'True', 'False', 'elif', 'except', 'finally', 'with', 'as', 'in', 'not',
-        'and', 'or', 'is', 'lambda', 'yield', 'pass', 'break', 'continue',
-        'do', 'switch', 'case', 'default', 'typeof', 'instanceof', 'void',
-        'struct', 'enum', 'impl', 'trait', 'pub', 'fn', 'mut', 'self', 'Self',
-        'type', 'interface', 'extends', 'implements', 'abstract', 'static',
-        'raise', 'del', 'global', 'nonlocal', 'assert',
-    ]
-    for kw in keywords:
-        code_html = re.sub(rf'(?<![a-zA-Z0-9_])({kw})(?![a-zA-Z0-9_])', rf'<span style="color:#569cd6">\1</span>', code_html)
-    builtins = [
-        'int', 'str', 'float', 'bool', 'list', 'dict', 'set', 'tuple',
-        'len', 'range', 'enumerate', 'zip', 'map', 'filter', 'sorted',
-        'String', 'Number', 'Boolean', 'Array', 'Object', 'Promise',
-        'console', 'document', 'window', 'Math', 'JSON', 'Date',
-    ]
-    for bt in builtins:
-        code_html = re.sub(rf'(?<![a-zA-Z0-9_])({bt})(?![a-zA-Z0-9_])', rf'<span style="color:#4ec9b0">\1</span>', code_html)
+
+    # 使用单次交替正则替换，避免 O(n*m) 重复扫描
+    keywords = (
+        'function|const|let|var|return|if|else|for|while|import|from|export|class|def|print|'
+        'async|await|try|catch|throw|new|this|true|false|null|None|True|False|elif|except|'
+        'finally|with|as|in|not|and|or|is|lambda|yield|pass|break|continue|do|switch|case|'
+        'default|typeof|instanceof|void|struct|enum|impl|trait|pub|fn|mut|self|Self|type|'
+        'interface|extends|implements|abstract|static|raise|del|global|nonlocal|assert'
+    )
+    code_html = re.sub(rf'(?<![a-zA-Z0-9_])({keywords})(?![a-zA-Z0-9_])', r'<span style="color:#569cd6">\1</span>', code_html)
+
+    builtins = (
+        'int|str|float|bool|list|dict|set|tuple|len|range|enumerate|zip|map|filter|sorted|'
+        'String|Number|Boolean|Array|Object|Promise|console|document|window|Math|JSON|Date'
+    )
+    code_html = re.sub(rf'(?<![a-zA-Z0-9_])({builtins})(?![a-zA-Z0-9_])', r'<span style="color:#4ec9b0">\1</span>', code_html)
     return code_html
 
 
 def _hex_to_rgb(hex_color: str) -> tuple:
     """将 #RRGGBB 转为 (r, g, b) 元组"""
     h = hex_color.lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", h):
+        return (7, 193, 96)  # 回退到微信绿
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
@@ -1029,6 +1026,8 @@ def generate_gallery(rendered_map: dict, theme_map: dict,
     template = template_path.read_text(encoding="utf-8")
 
     default_theme = theme_ids[0] if theme_ids else ""
+    # 确保 default_theme 安全：只允许字母、数字、连字符（主题 ID 格式）
+    safe_default_theme = re.sub(r"[^a-zA-Z0-9\-]", "", default_theme)
 
     GROUPS = [
         ("深度长文", ["newspaper", "magazine", "ink", "coffee-house"]),
@@ -1071,7 +1070,7 @@ def generate_gallery(rendered_map: dict, theme_map: dict,
         .replace("{{WORD_COUNT}}", f"{word_count:,}")
         .replace("{{THEME_BUTTONS}}", buttons_html)
         .replace("{{THEME_PREVIEWS}}", previews_html)
-        .replace("{{DEFAULT_THEME}}", default_theme)
+        .replace("{{DEFAULT_THEME}}", safe_default_theme)
     )
 
     output_path = output_dir / "gallery.html"
