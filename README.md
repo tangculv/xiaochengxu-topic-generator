@@ -6,6 +6,8 @@ created: 2026-03-03
 
 # 小程序工厂
 
+> **作者 / Maintainer**：[@tangculv](https://github.com/tangculv)
+
 **所属周期**：[[_this_week]] | **状态**：战略转向
 
 ## 背景
